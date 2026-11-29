@@ -258,6 +258,7 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
+        DebugMode.OnUpdate();
         //if (CFG_EnableCompatibilityForThirdPerson.Value)
         //{
         //    DynamicMap Map = SceneSingleton<DynamicMap>.i;

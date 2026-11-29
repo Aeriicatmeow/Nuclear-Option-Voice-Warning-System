@@ -87,29 +87,51 @@ namespace NuclearOptionVWS
     {
         private static Plugin BasePlugin;
         private static ConfigEntry<bool> ConfigEnabled;
+        private static bool BoolEnabled = false;
         public static void Initialise(Plugin ExternalBasePlugin)
         {
             BasePlugin = ExternalBasePlugin;
             ConfigEnabled = BasePlugin.Config.Bind("General", "Debug Mode", false, "If enabled, mod will create larger debug logs in log output.log. This does cost some performance so only enable it to collect data before submitting a bug report.");
-
+            if (ConfigEnabled.Value)
+            {
+                BasePlugin.Log(LogLevel.Info, "[DEBUG MODE ENABLED]");
+                BoolEnabled = true;
+            }
         }
-
+        public static void OnUpdate()
+        {
+            if (ConfigEnabled.Value != BoolEnabled)
+            {
+                if (ConfigEnabled.Value)
+                {
+                    BasePlugin.Log(LogLevel.Info, "[DEBUG MODE ENABLED]");
+                }
+                else
+                {
+                    BasePlugin.Log(LogLevel.Info, "[DEBUG MODE DISABLED]");
+                }
+                BoolEnabled = ConfigEnabled.Value;
+            }
+        }
         public static void Log(LogLevel Loglevel, object Data, string CallingScript = "")
         {
-            BasePlugin.Log(Loglevel, "[DEBUG MODE+ |"+CallingScript+"@+"+Time.timeSinceLevelLoad+"| ]: " + Data);
+            if (ConfigEnabled.Value)
+            {
+                BasePlugin.Log(Loglevel, "[DEBUG MODE+ |" + CallingScript + "@+" + Time.timeSinceLevelLoad + "| ]: " + Data);
+            }
         }
 
         public static void LogInfo(object Data, string CallingScript)
         {
-            Log(LogLevel.Info, Data);
+            Log(LogLevel.Info, Data,CallingScript);
         }
         public static void LogError(object Data, string CallingScript)
         {
-            Log(LogLevel.Error, Data);
+            Log(LogLevel.Error, Data, CallingScript);
         }
         public static void LogFatal(object Data, string CallingScript)
         {
-            Log(LogLevel.Fatal, Data);
+            Log(LogLevel.Fatal, Data, CallingScript);
         }
     }
 }
