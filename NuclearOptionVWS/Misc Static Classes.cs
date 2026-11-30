@@ -115,22 +115,36 @@ namespace NuclearOptionVWS
         }
         public static void Log(LogLevel Loglevel, object Data, string CallingScript = "")
         {
-            if (ConfigEnabled.Value)
+            if (!ConfigEnabled.Value)
             {
-                BasePlugin.Log(Loglevel, "[DEBUG MODE+ |" + CallingScript + "@+" + Time.timeSinceLevelLoad + "| ]: " + Data);
+                return;
             }
+            BasePlugin.Log(Loglevel, "[DEBUG MODE+ |" + CallingScript + "@+" + Time.timeSinceLevelLoad + "| ]: " + Data);
+            
         }
 
         public static void LogInfo(object Data, string CallingScript)
         {
+            if (!ConfigEnabled.Value)
+            {
+                return;
+            }
             Log(LogLevel.Info, Data,CallingScript);
         }
         public static void LogError(object Data, string CallingScript)
         {
+            if (!ConfigEnabled.Value)
+            {
+                return;
+            }
             Log(LogLevel.Error, Data, CallingScript);
         }
         public static void LogFatal(object Data, string CallingScript)
         {
+            if (!ConfigEnabled.Value)
+            {
+                return;
+            }
             Log(LogLevel.Fatal, Data, CallingScript);
         }
     }
