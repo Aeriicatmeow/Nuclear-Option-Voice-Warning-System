@@ -376,7 +376,7 @@ public class Plugin : BaseUnityPlugin
         DebugMode.LogInfo("MapIcon Request recieved", "ObserveUnitBearingFromMapIcon() 1");
         DebugMode.LogInfo(NullPosition, "ObserveUnitBearingFromMapIcon() 2");
         DebugMode.LogInfo(unit.Identity, "ObserveUnitBearingFromMapIcon() 3");
-        //Unit_AAThreat_Ripper.ConsiderUnitForList(unit);
+        Unit_AAThreat_Ripper.ConsiderUnitForList(unit);
         try
         {
             DebugMode.LogInfo(PlayerAircraft.NetworkHQ, "ObserveUnitBearingFromMapIcon() 4");
@@ -388,12 +388,12 @@ public class Plugin : BaseUnityPlugin
             {
                 if (!IsLocked)
                 {
-                    IsLocked = InstructionHazard.CheckIfMissileLocked(unit, PlayerAircraft);
+                    IsLocked = InstructionHazard.CheckIfMissileLocked(unit, PlayerAircraft);//<safe
                 }
                 DebugMode.LogInfo("1st calling cull", "ObserveUnitBearingFromMapIcon() 6");
 
 
-                if (CheckIfValidForCallout(unit, IsLocked)) //ya gonna want to know of a lock regardless of if its 1km away or 100km away.
+                if (CheckIfValidForCallout(unit, IsLocked)) //ya gonna want to know of a lock regardless of if its 1km away or 100km away.//<safe
                 {
 
                     DebugMode.LogInfo(unit.Identity + "Is Valid", "ObserveUnitBearingFromMapIcon() 7");
@@ -667,70 +667,78 @@ public class Plugin : BaseUnityPlugin
     }
     public bool CheckIfValidForCallout(Unit unit, bool LockedOverride = false)
     {
-        DebugMode.LogInfo("ENTERING CHECK FOR VALID CALL OUT "+unit.Identity, "CheckIfValidForCallout() 1");
-
-
-        if (CFG_HostilehazardsAudio.IsUnitExcludedViaConfig(unit, PlayerAircraft, CFG_MinAirThreat, LockedOverride))
+        try
         {
-            DebugMode.LogInfo("Fail due to unit not being valid in config", "CheckIfValidForCallout() 2");
-            DebugMode.LogInfo(unit.Identity + "Removed due to being disabled in configs", "CheckIfValidForCallout() 3");
-            return false;
-        }
-        if (LockedOverride & unit.definition.typeIdentity.missile >= 0.5)
-        {
-            return true;
-        }
+            DebugMode.LogInfo("ENTERING CHECK FOR VALID CALL OUT " + unit.Identity, "CheckIfValidForCallout() 1");
 
 
-        GlobalPosition EnemyPosition = unit.GlobalPosition();
-        GlobalPosition PlayerPosition = PlayerAircraft.GlobalPosition();
-        double Distance = FastMath.Distance(EnemyPosition, PlayerPosition);
-
-        float MaxConsiderationDistance;
-        bool IsGround;
-        bool IsMissile = unit.definition.typeIdentity.missile >= 0.5;
-
-        if (CFG_OnlyCallOutIfInLineOfSight.Value & !unit.LineOfSight(PlayerAircraft.GlobalPosition().AsVector3(), 100000f))
-        {
-            DebugMode.LogInfo("Fail due to no line of sight", "CheckIfValidForCallout() 4");
-            return false;
-        }
-
-        if (unit.definition.typeIdentity.surface >= 0.5)//I dont think anything that can be both air and ground exist but just incase:
-        {
-            MaxConsiderationDistance = CFG_MaxConsiderationDistanceGROUND.Value;
-            IsGround = true;
-        }
-        else
-        {
-            MaxConsiderationDistance = CFG_MaxConsiderationDistanceAIR.Value;
-            IsGround = false;
-        }
-
-        if (Distance < MaxConsiderationDistance * 1000f)
-        {
-            if (!IsGround & !IsMissile & CFG_AlwaysCallOutAircraft.Value)
+            if (CFG_HostilehazardsAudio.IsUnitExcludedViaConfig(unit, PlayerAircraft, CFG_MinAirThreat, LockedOverride))
+            {
+                DebugMode.LogInfo("Fail due to unit not being valid in config", "CheckIfValidForCallout() 2");
+                DebugMode.LogInfo(unit.Identity + "Removed due to being disabled in configs", "CheckIfValidForCallout() 3");
+                return false;
+            }
+            if (LockedOverride & unit.definition.typeIdentity.missile >= 0.5)
             {
                 return true;
             }
+
+
+            GlobalPosition EnemyPosition = unit.GlobalPosition();
+            GlobalPosition PlayerPosition = PlayerAircraft.GlobalPosition();
+            double Distance = FastMath.Distance(EnemyPosition, PlayerPosition);
+
+            float MaxConsiderationDistance;
+            bool IsGround;
+            bool IsMissile = unit.definition.typeIdentity.missile >= 0.5;
+
+            if (CFG_OnlyCallOutIfInLineOfSight.Value & !unit.LineOfSight(PlayerAircraft.GlobalPosition().AsVector3(), 100000f))
+            {
+                DebugMode.LogInfo("Fail due to no line of sight", "CheckIfValidForCallout() 4");
+                return false;
+            }
+
+            if (unit.definition.typeIdentity.surface >= 0.5)//I dont think anything that can be both air and ground exist but just incase:
+            {
+                MaxConsiderationDistance = CFG_MaxConsiderationDistanceGROUND.Value;
+                IsGround = true;
+            }
             else
             {
-                float AAthreat = HostileHazardConfig.GetAAThreat(unit);
+                MaxConsiderationDistance = CFG_MaxConsiderationDistanceAIR.Value;
+                IsGround = false;
+            }
 
-                if (CFG_OnlyCallOutLockedAirMissiles.Value & unit.definition.typeIdentity.missile >= 0.5 & !InstructionHazard.CheckIfMissileLocked(unit, PlayerAircraft))
+            if (Distance < MaxConsiderationDistance * 1000f)
+            {
+                if (!IsGround & !IsMissile & CFG_AlwaysCallOutAircraft.Value)
                 {
-                    DebugMode.LogInfo("Fail as Missile must be locked to not be ignored", "CheckIfValidForCallout() 5");
-                    return false;
+                    return true;
                 }
+                else
+                {
+                    float AAthreat = HostileHazardConfig.GetAAThreat(unit);
 
-                DebugMode.LogInfo(AAthreat + ":" + CFG_MinAirThreat.Value, "CheckIfValidForCallout() 6");
-                return (AAthreat > CFG_MinAirThreat.Value);
+                    if (CFG_OnlyCallOutLockedAirMissiles.Value & unit.definition.typeIdentity.missile >= 0.5 & !InstructionHazard.CheckIfMissileLocked(unit, PlayerAircraft))
+                    {
+                        DebugMode.LogInfo("Fail as Missile must be locked to not be ignored", "CheckIfValidForCallout() 5");
+                        return false;
+                    }
+
+                    DebugMode.LogInfo(AAthreat + ":" + CFG_MinAirThreat.Value, "CheckIfValidForCallout() 6");
+                    return (AAthreat > CFG_MinAirThreat.Value);
+                }
+            }
+            else
+            {
+                DebugMode.LogInfo("Fail as unit is out of range", "CheckIfValidForCallout() 7");
+                DebugMode.LogInfo(MaxConsiderationDistance, "CheckIfValidForCallout() 8");
+                return false;
             }
         }
-        else
+        catch(Exception EXP)
         {
-            DebugMode.LogInfo("Fail as unit is out of range", "CheckIfValidForCallout() 7");
-            DebugMode.LogInfo(MaxConsiderationDistance, "CheckIfValidForCallout() 8");
+            Plugin.I.Log(LogLevel.Fatal,EXP);
             return false;
         }
     }

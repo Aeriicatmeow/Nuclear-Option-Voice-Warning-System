@@ -1056,15 +1056,25 @@ namespace NuclearOptionVWS
 
         public static bool CheckIfMissileLocked(Unit unit, Aircraft PlayerAircraft)
         {
-            if (unit.definition.typeIdentity.missile >= 0.5)
+            try
             {
-
-                if (((Missile)unit).targetID == PlayerAircraft.persistentID)
+                if (unit.definition.typeIdentity.missile >= 0.5)
                 {
-                    return true;
+
+                    if (((Missile)unit).targetID == PlayerAircraft.persistentID)
+                    {
+                        return true;
+                    }
                 }
+                return false;
             }
-            return false;
+            catch(Exception EXP)
+            {
+                Plugin.I.Log(LogLevel.Fatal, EXP);
+                return false;
+
+                
+            }
         }
 
         public void AddToCFGDictionary(ref ExternalPackHandler EPH)
