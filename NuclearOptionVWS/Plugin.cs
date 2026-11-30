@@ -376,7 +376,7 @@ public class Plugin : BaseUnityPlugin
         DebugMode.LogInfo("MapIcon Request recieved", "ObserveUnitBearingFromMapIcon() 1");
         DebugMode.LogInfo(NullPosition, "ObserveUnitBearingFromMapIcon() 2");
         DebugMode.LogInfo(unit.Identity, "ObserveUnitBearingFromMapIcon() 3");
-        Unit_AAThreat_Ripper.ConsiderUnitForList(unit);
+        //Unit_AAThreat_Ripper.ConsiderUnitForList(unit);
         try
         {
             DebugMode.LogInfo(PlayerAircraft.NetworkHQ, "ObserveUnitBearingFromMapIcon() 4");
