@@ -22,7 +22,7 @@ using NuclearOption.Debugging;
 
 namespace NuclearOptionVWS;
 
-[BepInPlugin("com.Aeriicatmeow.NuclearOptionVWS", "NuclearOption-VWS", "1.3.5")]
+[BepInPlugin("com.Aeriicatmeow.NuclearOptionVWS", "NuclearOption-VWS", "1.3.6")]
 public class Plugin : BaseUnityPlugin
 {
 
@@ -329,7 +329,7 @@ public class Plugin : BaseUnityPlugin
 
             if (!PlayerAircraft.HasEjected())
             {
-                DebugMode.LogInfo("Main Update Loop", "Update() 2");
+                //DebugMode.LogInfo("Main Update Loop", "Update() 2");
                 try
                 {
                     DebugMode.LogInfo("Instructions", "Update() 3");
@@ -373,18 +373,26 @@ public class Plugin : BaseUnityPlugin
 
     public void ObserveUnitBearingFromMapIcon(Unit unit, bool IsLocked)
     {
-        DebugMode.LogInfo("MapIcon Request recieved", "ObserveUnitBearingFromMapIcon() 1");
-        DebugMode.LogInfo(NullPosition, "ObserveUnitBearingFromMapIcon() 2");
-        DebugMode.LogInfo(unit.Identity, "ObserveUnitBearingFromMapIcon() 3");
+        DebugMode.LogInfo("MapIcon Request recieved NP"+NullPosition+" UID: "+ unit.Identity, "ObserveUnitBearingFromMapIcon() 1");
+        //DebugMode.LogInfo(NullPosition, "ObserveUnitBearingFromMapIcon() 2");
+        //DebugMode.LogInfo(unit.Identity, "ObserveUnitBearingFromMapIcon() 3");
         Unit_AAThreat_Ripper.ConsiderUnitForList(unit);
         try
         {
-            DebugMode.LogInfo(PlayerAircraft.NetworkHQ, "ObserveUnitBearingFromMapIcon() 4");
-            DebugMode.LogInfo(unit.NetworkHQ, "ObserveUnitBearingFromMapIcon() 5");
+            if(unit == null || unit.definition == null || PlayerAircraft == null)//from AlicationA
+            {
+                return;
+            }
 
-            if (((PlayerHQ != null && PlayerHQ != unit.NetworkHQ && unit.NetworkHQ != null)
-                || IsLocked)
-                && !NullPosition)//If Enemy (or is locked onto you)
+            if (NullPosition)
+            {
+                return;
+            }
+            DebugMode.LogInfo("HQ: "+ PlayerAircraft.NetworkHQ + "UHQ: "+unit.NetworkHQ, "ObserveUnitBearingFromMapIcon() 4");
+            //DebugMode.LogInfo(unit.NetworkHQ, "ObserveUnitBearingFromMapIcon() 5");
+
+            if ((PlayerHQ != null && PlayerHQ != unit.NetworkHQ && unit.NetworkHQ != null)
+                || IsLocked)//If Enemy (or is locked onto you)
             {
                 if (!IsLocked)
                 {
@@ -502,9 +510,9 @@ public class Plugin : BaseUnityPlugin
             return;
         }
 
-        DebugMode.LogInfo("Execute Section", "UpdateNotableUnits() 7");
-        DebugMode.LogInfo("HI: " + HighestPriority, "UpdateNotableUnits() 8");
-        DebugMode.LogInfo("LO: " + LowestPriority, "UpdateNotableUnits() 9");
+        DebugMode.LogInfo("Execute Section \n"+ "HI: " + HighestPriority+"\n"+ "LO: " + LowestPriority, "UpdateNotableUnits() 7");
+        //DebugMode.LogInfo("HI: " + HighestPriority, "UpdateNotableUnits() 8");
+        //DebugMode.LogInfo("LO: " + LowestPriority, "UpdateNotableUnits() 9");
 
         Index = NotableUnitInternalPriority.IndexOf(MiscData.SecondStagePriority);
         if (Index != -1)
@@ -559,12 +567,12 @@ public class Plugin : BaseUnityPlugin
             }
         }
 
-        DebugMode.LogInfo("[ALL ITEMS:]", "UpdateNotableUnits() 14");
+        //DebugMode.LogInfo("[ALL ITEMS:]", "UpdateNotableUnits() 14");
         //for(int i = 0; i < NotableUnits.Count; i++)
         //{
         //    Logger.LogInfo(NotableUnits[i] + " |:| " + NotableUnitInternalPriority[i]);
         //}
-        DebugMode.LogInfo("[END OF NOTABLE UNITS LIST]", "UpdateNotableUnits() 14X");
+        //DebugMode.LogInfo("[END OF NOTABLE UNITS LIST]", "UpdateNotableUnits() 14X");
 
     }
     private void MarkNotableUnitAsCalled(int Index, bool MarkBulkWarning = false)
@@ -669,13 +677,17 @@ public class Plugin : BaseUnityPlugin
     {
         try
         {
+            if (unit == null || unit.definition == null || PlayerAircraft == null)//3.5.6
+            {
+                return false;
+            }
             DebugMode.LogInfo("ENTERING CHECK FOR VALID CALL OUT " + unit.Identity, "CheckIfValidForCallout() 1");
 
 
             if (CFG_HostilehazardsAudio.IsUnitExcludedViaConfig(unit, PlayerAircraft, CFG_MinAirThreat, LockedOverride))
             {
-                DebugMode.LogInfo("Fail due to unit not being valid in config", "CheckIfValidForCallout() 2");
-                DebugMode.LogInfo(unit.Identity + "Removed due to being disabled in configs", "CheckIfValidForCallout() 3");
+                DebugMode.LogInfo("Fail due to unit not being valid in config", "CheckIfValidForCallout() 2 \n "+ unit.Identity + "Removed due to being disabled in configs");
+                //DebugMode.LogInfo(unit.Identity + "Removed due to being disabled in configs", "CheckIfValidForCallout() 3");
                 return false;
             }
             if (LockedOverride & unit.definition.typeIdentity.missile >= 0.5)
@@ -731,8 +743,8 @@ public class Plugin : BaseUnityPlugin
             }
             else
             {
-                DebugMode.LogInfo("Fail as unit is out of range", "CheckIfValidForCallout() 7");
-                DebugMode.LogInfo(MaxConsiderationDistance, "CheckIfValidForCallout() 8");
+               // DebugMode.LogInfo("Fail as unit is out of range", "CheckIfValidForCallout() 7");
+                DebugMode.LogInfo("FAIL NO RANGE: "+MaxConsiderationDistance, "CheckIfValidForCallout() 8");
                 return false;
             }
         }
@@ -808,9 +820,9 @@ public class Plugin : BaseUnityPlugin
         }
         if (GenerateRoughPosition(NotableUnits[Index], false)[0] != NotableUnitRoughPositionOfLastWarned[Index][0] & CFG_ReIssueUnitWarningOnSignificantPositionChange.Value)
         {
-            DebugMode.LogInfo("Dump", "CooldownChecks() 1");
-            DebugMode.LogInfo(NotableUnitRoughPositionOfLastWarned[Index], "CooldownChecks() 2");
-            DebugMode.LogInfo(GenerateRoughPosition(NotableUnits[Index]), "CooldownChecks() 3");
+            //DebugMode.LogInfo("Dump", "CooldownChecks() 1");
+            //DebugMode.LogInfo(NotableUnitRoughPositionOfLastWarned[Index], "CooldownChecks() 2");
+            //DebugMode.LogInfo(GenerateRoughPosition(NotableUnits[Index]), "CooldownChecks() 3");
             return true;
         }
         return false;

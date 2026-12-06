@@ -525,10 +525,10 @@ namespace NuclearOptionVWS
         public void InstructionWarnings(Aircraft PlayerAircraft, AudioHandler Audio, Plugin Plugin, out bool ClearToProceed)
         {
 
-            DebugMode.Log(LogLevel.Info, "Instrucion Hazards", "InstructionWarnings() 1");
-            DebugMode.Log(LogLevel.Info, "AoA: " + DangerousAoA, "InstructionWarnings() 2");
-            DebugMode.Log(LogLevel.Info, "GForce: " + DangerousGForce, "InstructionWarnings() 3");
-            DebugMode.Log(LogLevel.Info, "Altitude: " + FatalTrajectory, "InstructionWarnings() 4");
+            DebugMode.Log(LogLevel.Info, "Instrucion Hazards", "{InstructionWarnings() 1} \n" + "AoA: " + DangerousAoA + "{InstructionWarnings() 2} \n" + "GForce: " + DangerousGForce + "{InstructionWarnings() 3} \n" + "Altitude: " + FatalTrajectory + "{InstructionWarnings() 4}");
+            //DebugMode.Log(LogLevel.Info, "AoA: " + DangerousAoA, "InstructionWarnings() 2");
+            //DebugMode.Log(LogLevel.Info, "GForce: " + DangerousGForce, "InstructionWarnings() 3");
+            //DebugMode.Log(LogLevel.Info, "Altitude: " + FatalTrajectory, "InstructionWarnings() 4");
 
             int Priority = CFG_InstructionHazardPriority.Value;
 
@@ -540,7 +540,7 @@ namespace NuclearOptionVWS
             float VerticalVel = Vector3.Dot(PlayerAircraft.CockpitRB().velocity, Vector3.up);
 
             float BankAngle = ConvertAngleToNegpi2piRange(PlayerAircraft.transform.eulerAngles.z);//Vector3.SignedAngle(Vector3.up, PlayerAircraft.transform.up, PlayerAircraft.transform.forward);
-                                                                                                  DebugMode.Log(LogLevel.Info, "[BANKANGLE]"+BankAngle, "InstructionWarnings() 5");
+            DebugMode.Log(LogLevel.Info, "[BANKANGLE]"+BankAngle, "InstructionWarnings() 5");
 
             bool InstructionHierarchyCheck = false;
 
@@ -799,7 +799,7 @@ namespace NuclearOptionVWS
             //DebugMode.Log(LogLevel.Info, Time.timeSinceLevelLoad - TimeOfLastHealthCheck, "UpdateAircraftHealth() 1");
             if (Time.timeSinceLevelLoad - TimeOfLastHealthCheck > 0.1)
             {
-                DebugMode.Log(LogLevel.Info, Time.timeSinceLevelLoad, "UpdateAircraftHealth() 2");
+                //DebugMode.Log(LogLevel.Info, Time.timeSinceLevelLoad, "UpdateAircraftHealth() 2");
                 float MaxAeroHitpoints = 0;
                 float MaxGenHitpoints = 0;
 
@@ -818,8 +818,8 @@ namespace NuclearOptionVWS
                 }
                 else 
                 {
-                    DebugMode.Log(LogLevel.Info, "GEN:" + MaxGenHitpoints / MaxAircraftHealth, "UpdateAircraftHealth() 5");
-                    DebugMode.Log(LogLevel.Info, MaxGenHitpoints + "/" + MaxAircraftHealth, "UpdateAircraftHealth() 6");
+                    DebugMode.Log(LogLevel.Info, "GEN:" + MaxGenHitpoints / MaxAircraftHealth + "{UpdateAircraftHealth() 5} \n" + MaxGenHitpoints + "/ \n" + MaxAircraftHealth + "{UpdateAircraftHealth() 6}");
+                    //DebugMode.Log(LogLevel.Info, MaxGenHitpoints + "/" + MaxAircraftHealth, "UpdateAircraftHealth() 6");
                     if (MaxGenHitpoints / MaxAircraftHealth < 0.2)
                     {
                         FatalDamage = true;
@@ -896,13 +896,13 @@ namespace NuclearOptionVWS
             {
                 
                 TotalSummedSpeed += Aircraft.speed;
-                DebugMode.Log(LogLevel.Info, Aircraft.speed, "CheckBINGOWarning() 1");
+                //DebugMode.Log(LogLevel.Info, Aircraft.speed, "CheckBINGOWarning() 1");
                 TotalFuelUsed += FuelUsedOnTick;
                 TotalEvaluations++;
-                DebugMode.Log(LogLevel.Info, "TotalEval: " + TotalEvaluations, "CheckBINGOWarning() 2");
+                //DebugMode.Log(LogLevel.Info, "TotalEval: " + TotalEvaluations, "CheckBINGOWarning() 2");
 
                 int NumberOfAircraftEngines = Aircraft.engineStates.Count;
-                DebugMode.Log(LogLevel.Info, "EngineNum: " + NumberOfAircraftEngines, "CheckBINGOWarning() 3");
+                DebugMode.Log(LogLevel.Info, "EngineNum: " + NumberOfAircraftEngines+ "{CheckBINGOWarning() 3} \n" + "TotalEval: " + TotalEvaluations + "{CheckBINGOWarning() 2} \n" + Aircraft.speed, "{CheckBINGOWarning() 1} \n");
                 if (NumberOfAircraftEngines < 1)
                 {
                     return;
@@ -940,10 +940,10 @@ namespace NuclearOptionVWS
                             BINGOTriggered = true;
                         }
 
-                        DebugMode.Log(LogLevel.Info, "AVG FUEL OUT: " + AVGFuelConsumption, "CheckBINGOWarning() 4");
-                        DebugMode.Log(LogLevel.Info, "AVG SPEED: " + AVGSpeed, "CheckBINGOWarning() 5");
-                        DebugMode.Log(LogLevel.Info, "SECONDS TO RTB: " + SecondsToRTB, "CheckBINGOWarning() 6");
-                        DebugMode.Log(LogLevel.Info, "FUEL LEFT: " + Aircraft.GetFuelQuantity(), "CheckBINGOWarning() 7");
+                        DebugMode.Log(LogLevel.Info, "AVG FUEL OUT: " + AVGFuelConsumption+ "{CheckBINGOWarning() 4} \n"+ "AVG SPEED: " + AVGSpeed+ "{CheckBINGOWarning() 5} \n" + "SECONDS TO RTB: " + SecondsToRTB, "{CheckBINGOWarning() 6} \n" + Aircraft.GetFuelQuantity()+ "{CheckBINGOWarning() 7}");
+                        //DebugMode.Log(LogLevel.Info, "AVG SPEED: " + AVGSpeed, "CheckBINGOWarning() 5");
+                        //DebugMode.Log(LogLevel.Info, "SECONDS TO RTB: " + SecondsToRTB, "CheckBINGOWarning() 6");
+                        //DebugMode.Log(LogLevel.Info, "FUEL LEFT: " + Aircraft.GetFuelQuantity(), "CheckBINGOWarning() 7");
                     }
                 }
             }
