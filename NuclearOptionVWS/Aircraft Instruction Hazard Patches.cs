@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using NuclearOption.Networking;
+using NuclearOption.PhysicalHUD;
 using UnityEngine;
 
 namespace NuclearOptionVWS
@@ -18,12 +19,22 @@ namespace NuclearOptionVWS
     }
 
     //For AoA
-    [HarmonyPatch(typeof(AoADisplay), nameof(AoADisplay.Refresh))]
+    [HarmonyPatch(typeof(PhysicalAoADisplay), nameof(PhysicalAoADisplay.Refresh))]
     internal static class AoAPatch
     {
         static void Postfix(float ___hornThreshold, float ___velocityThreshold)
         {
             Plugin.I.TriggerAoACheck(___hornThreshold,___velocityThreshold);
+        }
+    }
+    //Legacy
+    [HarmonyPatch(typeof(AoADisplay), nameof(AoADisplay.Refresh))]
+    internal static class AoAPatchLegacy
+    {
+        static void Postfix(float ___hornThreshold, float ___velocityThreshold)
+        {
+            Plugin.I.Log(BepInEx.Logging.LogLevel.Warning, "WARNING: UsingLegacy AoA Check");
+            Plugin.I.TriggerAoACheck(___hornThreshold, ___velocityThreshold);
         }
     }
 

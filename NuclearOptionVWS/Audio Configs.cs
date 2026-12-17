@@ -963,6 +963,7 @@ namespace NuclearOptionVWS
         }
         public void CheckAoAWarning(Aircraft Aircraft, float StallHornThreshold, float VelocityThreshold, AudioHandler Audio)
         {
+            Plugin.I.Log(LogLevel.Info,"FROMOLD:"+StallHornThreshold + ":" + VelocityThreshold);
             //AoA warning
             Vector3 vector = Aircraft.cockpit.transform.InverseTransformDirection(Aircraft.cockpit.rb.velocity);
             float num = Mathf.Atan2(vector.y, vector.z) * -57.29578f;
