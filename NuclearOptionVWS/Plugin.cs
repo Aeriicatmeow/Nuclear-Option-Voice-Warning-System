@@ -94,7 +94,7 @@ public class Plugin : BaseUnityPlugin
         I = this;
         Logger = base.Logger;
 
-        Logger.LogInfo("Please note, this version is intended for Nuclear Option 0.34");
+        Logger.LogInfo("Please note, this version is intended for Nuclear Option 0.35");
         //Unit_AAThreat_Ripper.Initialise();
         DebugMode.Initialise(this);
         Logger.LogInfo("Establishing core configs");
