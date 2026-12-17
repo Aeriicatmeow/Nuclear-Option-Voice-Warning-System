@@ -82,6 +82,9 @@ public class Plugin : BaseUnityPlugin
     //1.3.5
     ConfigEntry<bool> CFG_EnableCompatibilityForThirdPerson;
 
+    //1.3.7
+    ConfigEntry<bool> JenniferBaseGameOptions;//Options: Ignore, Block, Override
+
     public void Log(LogLevel LogLevel, object Data)
     {
         Logger.Log(LogLevel, Data);
