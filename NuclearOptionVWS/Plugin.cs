@@ -83,13 +83,15 @@ public class Plugin : BaseUnityPlugin
     ConfigEntry<bool> CFG_EnableCompatibilityForThirdPerson;
 
     //1.3.7
-    ConfigEntry<bool> JenniferBaseGameOptions;//Options: Ignore, Block, Override
+    ConfigEntry<string> CFG_JenniferBaseGameOptions;//Options: Ignore, Block, Override
+    private string[] JenniferOptions = { "Ignore", "Supplement", "Block" };
 
     public void Log(LogLevel LogLevel, object Data)
     {
         Logger.Log(LogLevel, Data);
     }
     public string GetFileModName() => FileModName;
+    public bool GetIfEnabled() => CFG_Enabled.Value;
 
     private void Awake()
     {
@@ -105,6 +107,7 @@ public class Plugin : BaseUnityPlugin
         CFG_Enabled = Config.Bind("General", "Enabled", true, "Do you want the mod to run?");
         CFG_Volume_Percent = Config.Bind("General", "Volume", 50, new ConfigDescription("How loud do you want VWS audio to be", new AcceptableValueRange<int>(0, 400)));
         CFG_EnableCompatibilityForThirdPerson = Config.Bind("General", "3rd Person/HUD changing mod Compatibility" ,true, "If enabled, mod will depend on the map being visible ONLY. use if you are running any HUD altering mods or in 3rd person");
+        CFG_JenniferBaseGameOptions = Config.Bind("General", "Base Game VWS Interoperability", JenniferOptions[2], new ConfigDescription("Described how NO-VWS will work alongside Jennifer VWS in the base game. \nIgnore: NO-VWS and the base game VWS will work independently. \nSupplement: Any calls which clash with those of the base game will have priority given to the base game but with audio still being sourced from NOVWS \nBlock: Any calls which clash with those of NOVWS will be blocked", new AcceptableValueList<string>(JenniferOptions)));
 
 
         CFG_MinimunDelayBetweenWarnings = Config.Bind("VWS General", "MinimunDelayBeforeUnitWarningReIssued", 5f, "What is the minimun amount of time do you want to pass before you hear a warning about the same unit again?");
@@ -147,6 +150,8 @@ public class Plugin : BaseUnityPlugin
         {
             Logger.LogFatal(EXP);
         }
+        Logger.LogInfo("Initialising Base Game Jennifer Integration");
+        DefaultJenniferAudio.Initialise();
         Logger.LogInfo("Initialising List Of Warnings");
         NotableUnits = new List<Unit>();
         NotableUnitInternalPriority = new List<double>();
@@ -175,6 +180,10 @@ public class Plugin : BaseUnityPlugin
         Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
         Logger.LogInfo("If you run into any issues, please raise an issue request on the github: https://github.com/Aeriicatmeow/Nuclear-Option-Voice-Warning-System. \nAlternately, please contact me on Dicord. \n Nuclear Option Modding Forum: https://discord.com/channels/1566773809032331327/1568760481710211174 \n Primerva 2082 Channel: https://discord.com/channels/1303878245942431765/1537143460090355863 \n Thankyou in advance.");
     }
+    internal HostileHazardConfig GetHostileHazardConfig() => CFG_HostilehazardsAudio;
+    internal InstructionHazard GetInstructionHazardConfig() => CFG_InstructionHazardAudio;
+    internal BearingAudConfig GetPositionCalloutConfig() => CFG_PositionCalloutAudio;
+    internal AudioHandler GetAudioHandler() => Audio;
     private bool VerifyFileStructure(ref string Root)
     {
         string OldFilemodname = "NuclearOption-VWS";
@@ -908,6 +917,84 @@ public class Plugin : BaseUnityPlugin
     public void TriggerDamageCheck()
     {
         //CFG_InstructionHazardAudio.CheckDamage(PlayerAircraft);
+    }
+
+
+    #endregion
+    #region 0.3.7 Triggers for 0.35
+    //0.3.7
+    public AudioClip GetJenniferAudioClipSTALL()
+    {
+        try
+        {
+            if (CFG_Enabled.Value)
+            {
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                {
+                    return null;
+                }
+                else if (IsOnSuplementMoode())
+                {
+                    return DefaultJenniferAudio.GetProposedJenniferStallReplacement();
+                }
+            }
+            return DefaultJenniferAudio.DefaultJenniferStall;
+        }
+        catch(Exception EXP)
+        {
+            Logger.LogFatal(EXP);
+            return DefaultJenniferAudio.DefaultJenniferStall;
+        }
+    }
+    public AudioClip GetJenniferAudioClipALT(bool TerrainWarning,float LastWarn, float Urgency)
+    {
+        try
+        {
+            if (CFG_Enabled.Value)
+            {
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                {
+                    return null;
+                }
+                else if (IsOnSuplementMoode())
+                {
+                    return DefaultJenniferAudio.GetAudioClipDependentOnbase(PlayerAircraft,TerrainWarning,LastWarn,Urgency);
+                }
+            }
+            return DefaultJenniferAudio.DefaultJenniferAltitude;
+        }
+        catch(Exception EXP)
+        {
+            Logger.LogFatal(EXP);
+            return DefaultJenniferAudio.DefaultJenniferAltitude;
+        }
+    }
+    public AudioClip GetJenniferAudioClipFUEL()
+    {
+        try
+        {
+            if (CFG_Enabled.Value)
+            {
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                {
+                    return null;
+                }
+                else if (IsOnSuplementMoode())
+                {
+                    return DefaultJenniferAudio.GetProposedJenniferFUELReplacement();
+                }
+            }
+            return DefaultJenniferAudio.DefaultJenniferFuel;
+        }
+        catch(Exception EXP)
+        {
+            Logger.LogFatal(EXP);
+            return DefaultJenniferAudio.DefaultJenniferFuel;
+        }
+    }
+    public bool IsOnSuplementMoode()
+    {
+        return (CFG_JenniferBaseGameOptions.Value == JenniferOptions[1]);
     }
     #endregion
     #endregion

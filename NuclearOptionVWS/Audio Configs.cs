@@ -11,6 +11,7 @@ using UnityEngine;
 using NuclearOption.Networking;
 using System.Transactions;
 using System.Runtime.CompilerServices;
+using UnityEngine.UIElements;
 
 namespace NuclearOptionVWS
 {
@@ -494,7 +495,7 @@ namespace NuclearOptionVWS
             }
 
         }
-
+        public Dictionary<string, ConfigEntry<string>> GetInstructionHazardDictionary() => CFG_InstructionHazards;
         private float ConvertAngleToNegpi2piRange(float Angle)
         {
             if (Angle > 180)
@@ -539,8 +540,7 @@ namespace NuclearOptionVWS
 
             float VerticalVel = Vector3.Dot(PlayerAircraft.CockpitRB().velocity, Vector3.up);
 
-            float BankAngle = ConvertAngleToNegpi2piRange(PlayerAircraft.transform.eulerAngles.z);//Vector3.SignedAngle(Vector3.up, PlayerAircraft.transform.up, PlayerAircraft.transform.forward);
-            DebugMode.Log(LogLevel.Info, "[BANKANGLE]"+BankAngle, "InstructionWarnings() 5");
+
 
             bool InstructionHierarchyCheck = false;
 
@@ -551,7 +551,7 @@ namespace NuclearOptionVWS
                 {
 
                     ConfigEntry<string> Warning = CFG_InstructionHazards.Get("AoA");
-                    if (Warning.Value != AudioHandler.NoAudio & MinDelaySinceLastWarning(TimeOfLastAoAWarning))  
+                    if (Warning.Value != AudioHandler.NoAudio & MinDelaySinceLastWarning(TimeOfLastAoAWarning) & !Plugin.I.IsOnSuplementMoode())  //Suppliment mode may cause problems in later versions
                     {
                         InstructionHierarchyCheck = true;
                         ResetAltitudeComplaintStatus();
@@ -589,39 +589,13 @@ namespace NuclearOptionVWS
                     }
                 }
 
-                if (VerticalVel * -1 * CFG_SecondsToCollision.Value * 2 > Alt & !PlayerAircraft.gearDeployed & PlayerAircraft.speed > 10 )
+                if (VerticalVel * -1 * CFG_SecondsToCollision.Value * 2 > Alt & !PlayerAircraft.gearDeployed & PlayerAircraft.speed > 10 & !Plugin.I.IsOnSuplementMoode())//Suppliment mode may cause problems in later versions
                 {
-                    ConfigEntry<string>[] AltitudeWarningLine = new ConfigEntry<string>[2];
-                    if (VerticalVel * -1 * CFG_SecondsToCollision.Value > Alt)
-                    {
-                        FatalTrajectory = true;
-                        AltitudeWarningLine[0] = CFG_InstructionHazards.Get("Critical Altitude");
-                    }
-                    else
-                    {
-                        FatalTrajectory = true;
-                        AltitudeWarningLine[0] = CFG_InstructionHazards.Get("Altitude");
-                    }
 
-
-                    if (Math.Abs(BankAngle) > 60)
-                    {
-                        if (BankAngle < 0)
-                        {
-                            AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Roll Left");
-                        }
-                        else
-                        {
-                            AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Roll Right");
-                        }
-                    }
-                    else
-                    {
-                        AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Pull Up");
-                    }
 
                     if (Plugin.GetHighestBasePriority() < CFG_InstructionHazardPriority.Value & !InstructionHierarchyCheck /*& MinDelaySinceLastWarning(TimeOfLastAltitudeWarning)*/)
                     {
+                        ConfigEntry<string>[] AltitudeWarningLine = AssembleTerrainWarning(PlayerAircraft, VerticalVel);//added 0.3.7 so it can be used in conjuction with betty
                         InstructionHierarchyCheck = true;
                         bool tmp = InSecondStageOfAltitudeComplaint;
                         Plugin.I.ConsiderInterrupt(PlayerAircraft, Priority, true);
@@ -717,6 +691,45 @@ namespace NuclearOptionVWS
             ClearToProceed = !InstructionHierarchyCheck;
         }
 
+        private ConfigEntry<string>[] AssembleTerrainWarning(Aircraft PlayerAircraft, float VerticalVel)
+        {
+            float BankAngle = ConvertAngleToNegpi2piRange(PlayerAircraft.transform.eulerAngles.z);//Vector3.SignedAngle(Vector3.up, PlayerAircraft.transform.up, PlayerAircraft.transform.forward);
+            DebugMode.Log(LogLevel.Info, "[BANKANGLE]" + BankAngle, "InstructionWarnings() 5");
+            ConfigEntry<string>[] AltitudeWarningLine = new ConfigEntry<string>[2];
+            if (VerticalVel * -1 * CFG_SecondsToCollision.Value > PlayerAircraft.radarAlt)
+            {
+                FatalTrajectory = true;
+                AltitudeWarningLine[0] = CFG_InstructionHazards.Get("Critical Altitude");
+            }
+            else
+            {
+                FatalTrajectory = true;
+                AltitudeWarningLine[0] = CFG_InstructionHazards.Get("Altitude");
+            }
+
+
+            if (Math.Abs(BankAngle) > 60)
+            {
+                if (BankAngle < 0)
+                {
+                    AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Roll Left");
+                }
+                else
+                {
+                    AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Roll Right");
+                }
+            }
+            else
+            {
+                AltitudeWarningLine[1] = CFG_InstructionHazards.Get("Pull Up");
+            }
+            return AltitudeWarningLine;
+        }
+        public ConfigEntry<string>[] AssembleTerrainWarning(Aircraft PlayerAircraft)
+        {
+            float VerticalVel = Vector3.Dot(PlayerAircraft.CockpitRB().velocity, Vector3.up);
+            return AssembleTerrainWarning(PlayerAircraft, VerticalVel);
+        }
         private int TimesEjectWarningIssued = 0;
 
         private bool FatalAoA = false;

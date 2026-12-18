@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using UnityEngine.UIElements.Collections;
 
 namespace NuclearOptionVWS
 {
@@ -147,5 +148,65 @@ namespace NuclearOptionVWS
             }
             Log(LogLevel.Fatal, Data, CallingScript);
         }
+    }
+
+    public static class DefaultJenniferAudio
+    {
+        private static ConfigEntry<string> CFG_AoAAudioConfig;
+        private static ConfigEntry<string> CFG_ALTAudioConfig;
+        private static ConfigEntry<string> CFG_FUELAudioConfig;
+        public static bool PingedAltitude = false;
+        public static void Initialise()
+        {
+            CFG_AoAAudioConfig = Plugin.I.GetInstructionHazardConfig().GetInstructionHazardDictionary().Get("AoA");
+            CFG_ALTAudioConfig = Plugin.I.GetInstructionHazardConfig().GetInstructionHazardDictionary().Get("Altitude");
+            CFG_FUELAudioConfig = Plugin.I.GetInstructionHazardConfig().GetInstructionHazardDictionary().Get("Check Fuel");
+            
+
+
+        }
+        public static AudioClip DefaultJenniferStall;
+        public static AudioClip GetProposedJenniferStallReplacement() => Plugin.I.GetAudioHandler().Search(CFG_AoAAudioConfig.Value);
+
+        public static AudioClip DefaultJenniferAltitude;
+        public static AudioClip GetProposedJenniferALTReplacement() => Plugin.I.GetAudioHandler().Search(CFG_ALTAudioConfig.Value);
+        public static AudioClip GetAudioClipDependentOnbase(Aircraft PlayerAircraft,bool TerrainWarningActive, float LastAudibleWarning, float Urgency)
+        {
+            bool flag = PlayerAircraft.speed > 20f & !PlayerAircraft.gearDeployed & PlayerAircraft.radarAlt < 1000f & PlayerAircraft.radarAlt > 1f;
+            if (Urgency>0.2f & flag)
+            {
+                Plugin.I.Log(LogLevel.Info,"FIRST");
+                ConfigEntry<string>[] Warning = Plugin.I.GetInstructionHazardConfig().AssembleTerrainWarning(PlayerAircraft);
+                bool offCooldown = (Time.timeSinceLevelLoad - LastAudibleWarning > 14.9f && Urgency > 2f);
+                Plugin.I.Log(LogLevel.Info, offCooldown + " : " + Urgency + " : " + LastAudibleWarning + "/" + Time.timeSinceLevelLoad);
+                if (offCooldown & !PingedAltitude)
+                {
+                    PingedAltitude = true;
+                    Plugin.I.Log(LogLevel.Info, "branch 1");
+                    return Plugin.I.GetAudioHandler().Search(Warning[0].Value);
+                }
+                else if (PingedAltitude || ((Time.timeSinceLevelLoad-Time.deltaTime) < LastAudibleWarning & LastAudibleWarning < (Time.timeSinceLevelLoad+Time.deltaTime)))
+                {
+                    PingedAltitude = false;
+                    AudioClip a = Plugin.I.GetAudioHandler().Search(Warning[1].Value);
+                    Plugin.I.Log(LogLevel.Info, "branch 2");
+                    if (!offCooldown)
+                    {
+                        SoundManager.PlayInterfaceOneShot(a);//this is nessecary as by the time this is heard, the altitude warning will be on cooldown when this is issued
+                    }
+                    return a;
+                }
+
+            }
+            else
+            {
+                PingedAltitude = false;
+            }
+            return GetProposedJenniferALTReplacement();
+        }
+
+        public static AudioClip DefaultJenniferFuel;
+        public static AudioClip GetProposedJenniferFUELReplacement() => Plugin.I.GetAudioHandler().Search(CFG_FUELAudioConfig.Value);
+
     }
 }
