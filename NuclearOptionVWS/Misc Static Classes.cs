@@ -156,6 +156,7 @@ namespace NuclearOptionVWS
         private static ConfigEntry<string> CFG_ALTAudioConfig;
         private static ConfigEntry<string> CFG_FUELAudioConfig;
         public static bool PingedAltitude = false;
+        private static float TimeOfLastWarnInternal = 0;
         public static void Initialise()
         {
             CFG_AoAAudioConfig = Plugin.I.GetInstructionHazardConfig().GetInstructionHazardDictionary().Get("AoA");
@@ -164,6 +165,10 @@ namespace NuclearOptionVWS
             
 
 
+        }
+        public static void ResetInternalTime()
+        {
+            TimeOfLastWarnInternal = 0;
         }
         public static AudioClip DefaultJenniferStall;
         public static AudioClip GetProposedJenniferStallReplacement() => Plugin.I.GetAudioHandler().Search(CFG_AoAAudioConfig.Value);
@@ -175,27 +180,41 @@ namespace NuclearOptionVWS
             bool flag = PlayerAircraft.speed > 20f & !PlayerAircraft.gearDeployed & PlayerAircraft.radarAlt < 1000f & PlayerAircraft.radarAlt > 1f;
             if (Urgency>0.2f & flag)
             {
-                Plugin.I.Log(LogLevel.Info,"FIRST");
+                //Plugin.I.Log(LogLevel.Info,"FIRST");
                 ConfigEntry<string>[] Warning = Plugin.I.GetInstructionHazardConfig().AssembleTerrainWarning(PlayerAircraft);
-                bool offCooldown = (Time.timeSinceLevelLoad - LastAudibleWarning > 14.9f && Urgency > 2f);
-                Plugin.I.Log(LogLevel.Info, offCooldown + " : " + Urgency + " : " + LastAudibleWarning + "/" + Time.timeSinceLevelLoad);
-                if (offCooldown & !PingedAltitude)
+
+                //bool offCooldown = (Time.timeSinceLevelLoad - LastAudibleWarning > 14.9f && Urgency > 2f);
+                //Plugin.I.Log(LogLevel.Info, offCooldown + " : " + Urgency + " : " + LastAudibleWarning + "/" + Time.timeSinceLevelLoad);
+                //if (offCooldown & !PingedAltitude)
+                //{
+                //    PingedAltitude = true;
+                //    Plugin.I.Log(LogLevel.Info, "branch 1");
+                //    return Plugin.I.GetAudioHandler().Search(Warning[0].Value);
+                //}
+                //else if (PingedAltitude || ((Time.timeSinceLevelLoad-Time.deltaTime) < LastAudibleWarning & LastAudibleWarning < (Time.timeSinceLevelLoad+Time.deltaTime)))
+                //{
+                //    PingedAltitude = false;
+                //    AudioClip a = Plugin.I.GetAudioHandler().Search(Warning[1].Value);
+                //    Plugin.I.Log(LogLevel.Info, "branch 2");
+                //    if (!offCooldown)
+                //    {
+                //        SoundManager.PlayInterfaceOneShot(a);//this is nessecary as by the time this is heard, the altitude warning will be on cooldown when this is issued
+                //    }
+                //    return a;
+                //}
+                AudioClip a = Plugin.I.GetAudioHandler().Search(Warning[0].Value);
+                if (TimeOfLastWarnInternal != LastAudibleWarning)
                 {
+                    TimeOfLastWarnInternal = LastAudibleWarning;
                     PingedAltitude = true;
-                    Plugin.I.Log(LogLevel.Info, "branch 1");
-                    return Plugin.I.GetAudioHandler().Search(Warning[0].Value);
                 }
-                else if (PingedAltitude || ((Time.timeSinceLevelLoad-Time.deltaTime) < LastAudibleWarning & LastAudibleWarning < (Time.timeSinceLevelLoad+Time.deltaTime)))
+                if (Time.timeSinceLevelLoad > TimeOfLastWarnInternal + a.length & PingedAltitude)
                 {
+                    SoundManager.PlayInterfaceOneShot(Plugin.I.GetAudioHandler().Search(Warning[1].Value));
                     PingedAltitude = false;
-                    AudioClip a = Plugin.I.GetAudioHandler().Search(Warning[1].Value);
-                    Plugin.I.Log(LogLevel.Info, "branch 2");
-                    if (!offCooldown)
-                    {
-                        SoundManager.PlayInterfaceOneShot(a);//this is nessecary as by the time this is heard, the altitude warning will be on cooldown when this is issued
-                    }
-                    return a;
                 }
+                return a;
+
 
             }
             else
