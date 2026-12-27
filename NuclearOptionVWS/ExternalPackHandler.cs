@@ -89,9 +89,10 @@ namespace Lock_Shoot_Tone_Ping
             GeneralAudioHandler.InjectAudioClips(GenerateArrayAllAudioEver());
             Plugin.I.Log(LogLevel.Info, "Generating Pack Selection Config");
             string[] NameOfAllAudioPacks = GeneratePackNamesArray();
-            if (NameOfAllAudioPacks.Length > 0) 
+            string DefaultChoice = NameOfAllAudioPacks.Length > 1 ? NameOfAllAudioPacks[1] : DefaultNotated;
+            if (NameOfAllAudioPacks.Length > 0)
             {
-                CFG_SelectedPack = MainPlugin.Config.Bind("External Packs", "Selected Pack", DefaultNotated,new ConfigDescription("What Audio pack do you want to use?", new AcceptableValueList<string>(NameOfAllAudioPacks)));
+                CFG_SelectedPack = MainPlugin.Config.Bind("External Packs", "Selected Pack", DefaultChoice, new ConfigDescription("What Audio pack do you want to use?", new AcceptableValueList<string>(NameOfAllAudioPacks)));
             }
             else
             {
