@@ -52,7 +52,7 @@ namespace NuclearOptionVWS
     {
         static void Postfix(AudioClip ___lowFuelClip)
         {
-            DefaultJenniferAudio.DefaultJenniferStall = ___lowFuelClip;
+            DefaultJenniferAudio.DefaultJenniferFuel = ___lowFuelClip;
         }
     }
     [HarmonyPatch(typeof(PhysicalFuelGauge), nameof(PhysicalFuelGauge.Refresh))]
