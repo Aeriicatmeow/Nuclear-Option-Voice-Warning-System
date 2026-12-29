@@ -84,7 +84,7 @@ public class Plugin : BaseUnityPlugin
 
     //1.3.7
     ConfigEntry<string> CFG_JenniferBaseGameOptions;//Options: Ignore, Block, Override
-    private string[] JenniferOptions = { "Ignore", "Supplement", "Block" };
+    private string[] JenniferOptions = { "Ignore", "Supplement", "Supplement Replace","Block" };
 
     public void Log(LogLevel LogLevel, object Data)
     {
@@ -107,7 +107,13 @@ public class Plugin : BaseUnityPlugin
         CFG_Enabled = Config.Bind("General", "Enabled", true, "Do you want the mod to run?");
         CFG_Volume_Percent = Config.Bind("General", "Volume", 50, new ConfigDescription("How loud do you want VWS audio to be", new AcceptableValueRange<int>(0, 400)));
         CFG_EnableCompatibilityForThirdPerson = Config.Bind("General", "3rd Person/HUD changing mod Compatibility" ,true, "If enabled, mod will depend on the map being visible ONLY. use if you are running any HUD altering mods or in 3rd person");
-        CFG_JenniferBaseGameOptions = Config.Bind("General", "Base Game VWS Interoperability", JenniferOptions[2], new ConfigDescription("Described how NO-VWS will work alongside Jennifer VWS in the base game. \nIgnore: NO-VWS and the base game VWS will work independently. \nSupplement: Any calls which clash with those of the base game will have priority given to the base game but with audio still being sourced from NOVWS \nBlock: Any calls which clash with those of NOVWS will be blocked", new AcceptableValueList<string>(JenniferOptions)));
+        CFG_JenniferBaseGameOptions = Config.Bind("General", "Base Game VWS Interoperability", JenniferOptions[2], new ConfigDescription("" +
+            "Described how NO-VWS will work alongside Jennifer VWS in the base game. \n" +
+            "Ignore: NO-VWS and the base game VWS will work independently. \n" +
+            "Supplement: Any calls which clash with those of the base game, be removed and only the base games calls will be heard in its place\n" +
+            "Supplement Replace: Any calls which clash with those of the base game will have priority given to the base game but with audio still being sourced from NOVWS \n" +
+            "Block: Any calls which clash with those of NOVWS will be blocked"
+            , new AcceptableValueList<string>(JenniferOptions)));
 
 
         CFG_MinimunDelayBetweenWarnings = Config.Bind("VWS General", "MinimunDelayBeforeUnitWarningReIssued", 5f, "What is the minimun amount of time do you want to pass before you hear a warning about the same unit again?");
@@ -929,13 +935,16 @@ public class Plugin : BaseUnityPlugin
         {
             if (CFG_Enabled.Value)
             {
-                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[3])
                 {
                     return null;
                 }
                 else if (IsOnSuplementMoode())
                 {
-                    return DefaultJenniferAudio.GetProposedJenniferStallReplacement();
+                    if (!IsOnTrueSuplementMode())
+                    {
+                        return DefaultJenniferAudio.GetProposedJenniferStallReplacement();
+                    }
                 }
             }
             return DefaultJenniferAudio.DefaultJenniferStall;
@@ -952,13 +961,16 @@ public class Plugin : BaseUnityPlugin
         {
             if (CFG_Enabled.Value)
             {
-                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[3])
                 {
                     return null;
                 }
                 else if (IsOnSuplementMoode())
                 {
-                    return DefaultJenniferAudio.GetAudioClipDependentOnbase(PlayerAircraft,TerrainWarning,LastWarn,Urgency);
+                    if (!IsOnTrueSuplementMode())
+                    {
+                        return DefaultJenniferAudio.GetAudioClipDependentOnbase(PlayerAircraft, TerrainWarning, LastWarn, Urgency);
+                    }
                 }
             }
             return DefaultJenniferAudio.DefaultJenniferAltitude;
@@ -975,13 +987,16 @@ public class Plugin : BaseUnityPlugin
         {
             if (CFG_Enabled.Value)
             {
-                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[2])
+                if (CFG_JenniferBaseGameOptions.Value == JenniferOptions[3])
                 {
                     return null;
                 }
                 else if (IsOnSuplementMoode())
                 {
-                    return DefaultJenniferAudio.GetProposedJenniferFUELReplacement();
+                    if (!IsOnTrueSuplementMode())
+                    {
+                        return DefaultJenniferAudio.GetProposedJenniferFUELReplacement();
+                    }
                 }
             }
             return DefaultJenniferAudio.DefaultJenniferFuel;
@@ -992,10 +1007,9 @@ public class Plugin : BaseUnityPlugin
             return DefaultJenniferAudio.DefaultJenniferFuel;
         }
     }
-    public bool IsOnSuplementMoode()
-    {
-        return (CFG_JenniferBaseGameOptions.Value == JenniferOptions[1]);
-    }
+    public bool IsOnSuplementMoode()=> (CFG_JenniferBaseGameOptions.Value == JenniferOptions[1] || CFG_JenniferBaseGameOptions.Value == JenniferOptions[2]);
+    public bool IsOnTrueSuplementMode() => CFG_JenniferBaseGameOptions.Value == JenniferOptions[1];
+
     #endregion
     #endregion
 }
