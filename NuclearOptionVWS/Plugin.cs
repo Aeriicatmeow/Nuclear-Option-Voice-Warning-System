@@ -22,7 +22,7 @@ using NuclearOption.Debugging;
 
 namespace NuclearOptionVWS;
 
-[BepInPlugin("com.Aeriicatmeow.NuclearOptionVWS", "NuclearOption-VWS", "1.3.7")]
+[BepInPlugin("com.Aeriicatmeow.NuclearOptionVWS", "NuclearOption-VWS", "1.3.8")]
 public class Plugin : BaseUnityPlugin
 {
 
@@ -769,7 +769,7 @@ public class Plugin : BaseUnityPlugin
     private bool CheckIfInRange(Unit Enemy, Aircraft Player)
     {
         float MaxConsiderationDistance;
-        bool IsGround;
+        //bool IsGround;
         if (Enemy.definition.typeIdentity.surface >= 0.5)//I dont think anything that can be both air and ground exist but just incase:
         {
             MaxConsiderationDistance = CFG_MaxConsiderationDistanceGROUND.Value;
