@@ -55,6 +55,8 @@ If multiple enemies are in different bands, only the enemies in the highest band
 Each hazard has a computed threat it may pose to you the player. I will leave attached a spreadsheet of every known unit so you can determine what the minimun threat threshold should be.
 Any threats below the minimum threat threshold will be ignored and will not be called out by the VWS
 
+Each hazard is subject to a cooldown which can be determined in MinDelayBeforeWarningReIssued
+
 #### GROUND HAZARDS
 ```
 Manpads - Audio to be played to alert you to usually the existence of ground troops with AA rocket launchers (usually IRM S-1s.
@@ -81,6 +83,7 @@ If you have 'Instruct Countermeasures' enabled, only locked missiles will have c
 ```
 #### CONTROL HAZARDS "Instruction hazards"
 These are hazards that are called out that are to do with the aircrafts status.
+Each Instruction hazard is subject to a delay before it can be reissued determined by MinDelayBeforeWarningReIssued
 ##### ALTITUDE
 ```
 Altitude - Audio played when you are projected to hit the ground in less than 2*(Seconds to Collision)
@@ -240,11 +243,42 @@ Please note that the mod does not support comments in the config file. At best, 
 
 Again, I have example configs for you to download so you can edit those if you plan on making your external pack manually.
 
+## VWS Settings
+
+Over the months of this mods existence, a variety of settings have been created to allow you to customise how the VWS acts.
+### Base Game VWS Interoperability
+```
+Ignore - NOVWS will act independently of the base game VWS and will not interfere with each other.
+Supplement - All NOVWS calls which serve the same purpose as VWS calls in base game will be silenced.
+Supplement Replace - The same as Supplement but all base game VWS calls which share the same purpose one of the NOVWS hazards will have their audio replaced with that from NOVWS.
+Block - Any base game calls which serve the same purpose as those in NOVWS will be blocked.
+```
+
+### DebugMode
+Reintroduces all legacy logging from when I was first developing the mod. It hurts performance but provides the most data and helps in debugging.
+
+### Ignore Aircraft Capability
+Means that anything that is airborne will be registered by the VWS even if it does not meet the required AA threat threshold. (This is useful as all aircraft can carry IRMs and some SARHs while maintaining a low internal AA threat.
+
+### Issue Bulk Warnings
+All threats that would have the same warning lines will be listed off at the same time with no repeats. (If this is enabled, e.g. "Air, 3Oclock High" may correspond to multiple air threats but you will only hear it once. With this disabled, you will hear it repeated for the number of threats there are.
+
+### Only Call Out If Line Of Sight
+A threat will only be called out if there is line of sight between you and the threat in question. Please note that this uses code from the laser designator and so is subject to any quirks that may be present regarding lasing in base game.
+
+### Only Call If Locked
+This only applies to missiles but means that a missile will only be called out on the VWS if it is locked onto you. Else it will be ignored.
+
+### Re Issue On Significant Change
+Relative to your pilot, if a threat has moved significantly in altitude or in relative bearing, the warning for that threat will be reissued. This is useful in dogfights with small numbers of enemies else it can be annoying.
+
 ## Final Notes
 
-Please note that this README is up to date with version 1.0.0
+Please note that this README is up to date with version 1.3.8
 
 If I have forgotten to update the README for the current version, tell me. 
+
+### Note 11/8/2026
 
 The development of this mod took longer than i expected (over a month in total) due to update 0.34 forcing me to check back over my code as well as the NOMM registry being locked down due to the QoL mod drama.
 
@@ -258,3 +292,15 @@ Finally, as this mod is open source - like all of my mods. Feel free to fork it 
 
 Thats All,
 AeriiCat 11/8/26
+
+### Note 30/12/2026
+
+Over the months, I have watched this mod grow to be second largest pure bepinex mod on NOMM (behind bluprinter). It has attracted a few contributors and any help on mod upkeep between updates is appreciated. I have gotten to speak to so many people in this community and I have enjoyed creating and maintaining this mod.
+
+It has been joy being part of this community and watching it grown. I am excited to see what other modders and Shockfront have in store for us.
+
+As with before, should you run into any problems, feel free to contact me on Primerva 2082 or in the modding forum or on github. Should you find and issue and you recon your can fix it, feel free to make a fork of the mod and submit a PR. Any bugs that are reported I will try to work on when I get the time.
+
+
+Regards,
+AeriiCat 11/12/2026
