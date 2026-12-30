@@ -107,7 +107,7 @@ public class Plugin : BaseUnityPlugin
         CFG_Enabled = Config.Bind("General", "Enabled", true, "Do you want the mod to run?");
         CFG_Volume_Percent = Config.Bind("General", "Volume", 50, new ConfigDescription("How loud do you want VWS audio to be", new AcceptableValueRange<int>(0, 400)));
         CFG_EnableCompatibilityForThirdPerson = Config.Bind("General", "3rd Person/HUD changing mod Compatibility" ,true, "If enabled, mod will depend on the map being visible ONLY. use if you are running any HUD altering mods or in 3rd person");
-        CFG_JenniferBaseGameOptions = Config.Bind("General", "Base Game VWS Interoperability", JenniferOptions[2], new ConfigDescription("" +
+        CFG_JenniferBaseGameOptions = Config.Bind("General", "Base Game VWS Interoperability", JenniferOptions[0], new ConfigDescription("" +
             "Described how NO-VWS will work alongside Jennifer VWS in the base game. \n" +
             "Ignore: NO-VWS and the base game VWS will work independently. \n" +
             "Supplement: Any calls which clash with those of the base game, be removed and only the base games calls will be heard in its place\n" +
